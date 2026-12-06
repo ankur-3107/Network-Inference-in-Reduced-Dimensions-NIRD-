@@ -132,9 +132,30 @@ Dataset details are provided in the manuscript.
 
 ## Citing NIRD
 
-If you find NIRD useful in your research, please consider citing our work:
-[Citation information to be added after publication]
+If you find NIRD useful in your research, please cite our paper:
+
+> Jha IP\*, Meshran AG\*, Pramanik D, Kumar V, Natarajan KN, Kumar V. **Inferring large networks with matrix factorization to capture nonlinear dependencies among genes using sparse single-cell profiles.** *Briefings in Bioinformatics*, 2026; 27(6): bbag673. doi: [10.1093/bib/bbag673](https://doi.org/10.1093/bib/bbag673)
+>
+> \* Joint first authors
+
+**Paper link:** https://academic.oup.com/bib/article/27/6/bbag673/9186232
+
+**BibTeX**
+
+```bibtex
+@article{jha2026nird,
+  author    = {Jha, Indra P and Meshran, Ankur G and Pramanik, Durjay and Kumar, Vinodh and Natarajan, Kedar Nath and Kumar, Vibhor},
+  title     = {Inferring large networks with matrix factorization to capture nonlinear dependencies among genes using sparse single-cell profiles},
+  journal   = {Briefings in Bioinformatics},
+  volume    = {27},
+  number    = {6},
+  pages     = {bbag673},
+  year      = {2026},
+  doi       = {10.1093/bib/bbag673},
+  url       = {https://doi.org/10.1093/bib/bbag673}
+}
+```
+
+**Code archive (Zenodo):** https://doi.org/10.5281/zenodo.18442826
 
 ---
-
-
