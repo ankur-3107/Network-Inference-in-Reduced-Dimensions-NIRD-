@@ -1,153 +1,161 @@
-## NIRD 
+## NIRD
 
-NIRD permits researchers to perceive the contribution of the regulatory components by transforming datasets into networks, using dimensionality reduction and assessing the overlapping structure with AUC metrics. This methodology can be applied to describe a number of biological situations, such as disease vs. control comparisons and temporal dynamics.
+**NIRD (Network Inference by Reduced Dimension)** is a Linux command-line tool for large-scale Gene Regulatory Network (GRN) inference from single-cell and bulk RNA-seq data. NIRD applies matrix factorization–based dimensionality reduction techniques to gene expression profiles in order to capture both linear and non-linear regulatory relationships that are difficult to infer from sparse, high-dimensional data.
 
-[Click here](http://reggen.iiitd.edu.in:1207/NIRD/) to know more.
+By operating in a reduced feature space, NIRD enables efficient GRN inference while preserving biologically meaningful regulatory signals. The inferred networks are evaluated using Area Under the Curve (AUC)–based performance metrics, and NIRD outputs complete gene-by-gene interaction matrices representing regulatory relationships across cellular populations.
 
+Please see our manuscript for a detailed description of the methodology and benchmarking results.
 
-## Primery Setup
+---
 
-Step-1: Create a conda environment
+## Dependencies
 
-```shell
-conda create -n NIRD python=3.10 -y
+NIRD is tested to work under **Python 3.8**.  
+The required dependencies are listed below:
+
+- python 3.8  
+- numpy 1.23.1  
+- pandas 1.5.3  
+- scikit-learn 1.1.1  
+- scipy 1.9.3  
+- matplotlib 3.6.3  
+- seaborn 0.12.2  
+- distributed 2022.7.0  
+- nimfa 1.4.0  
+- networkx 2.8.8  
+- arboreto 0.1.6  
+
+---
+
+## Installation
+
+Installing NIRD within a Conda environment is recommended.
+
+### Step 1: Create a Conda environment
+
+```bash
+conda create -n nird python=3.8 pip -y
 ```
-You can change python=3.10 to another version if needed.
+OR
 
-
-Step-2: Activate the Environment
-
-```shell
-conda activate NIRD
-```
-If you're using this in a script or .bashrc, you may need to source Conda first:
-
-```shell
-source ~/anaconda3/etc/profile.d/conda.sh
-conda activate NIRD
-```
-Step-3: Install Required Libraries
-
-```shell
-pip install numpy pandas seaborn matplotlib scipy scikit-learn distributed arboreto nimfa
-```
-
-
-## Input Data format
-
-The NIRD tool requires a gene expression matrix as input. This matrix should be in CSV or TSV format. The matrix rows should represent samples and columns should represent genes. Each cell should contain the expression value of a gene in a given sample (e.g., TPM, FPKM, or raw counts, depending on your preprocessing pipeline).
-
-
-Apart from standard expression-expression (expr-expr) network inference, it also allows calculation of dependencies using RNA-velocity and expression. 
-
-# RNA-velocity matrix
-The transcription velocity matrix should be a CSV file where:
-Rows represent cells or samples (with IDs like SRR2978582, SRR2978568, etc.)
-Columns represent genes (e.g., LINC02593, NOC2L, etc.)
-Values are real numbers (positive or negative), typically indicating velocity (rate of change of expression)
-
-
-##  Running the NIRD tool
-
-Once you’ve completed the primary setup, you’re ready to run the NIRD tool for network inference and evaluation.
-
-The NIRD tool supports four different modes depending on the type of data available:
-
-Single Expression Mode – If you have only one expression dataset.
-Double Expression Mode – If you have two expression datasets and want to check network overlap.
-Gold Data Mode – If you have expression data, transcription factor data, and gold standard networks.
-NIRD_Velo Mode – If you have transcription velocity and time-course expression data to infer expression-expression and expression-velocity based networks.
-
-
-#Step 1: Activate the Conda Environment
-
-Before running any commands, ensure the NIRD environment is activated:
-
-
-```shell
-conda activate NIRD
+```bash
+conda env create -f nird.yml
 ```
 
+### Step 2: Activate conda environment
 
-If you're using this in a script or inside .bashrc, remember to source Conda first:
-
-```shell
-source ~/anaconda3/etc/profile.d/conda.sh conda activate NIRD
+```bash
+conda activate nird
 ```
 
-#Step 2: Set the Python Path
-Update the PYTHONPATH to include the NIRD directory:
+### Step 3: Install required dependencies
 
-```shell
-export PYTHONPATH=$PYTHONPATH:/path/to/network_inference
+Install all required libraries using the provided requirements.txt file:
+
+```bash
+pip install -r requirements.txt
 ```
 
-#Step 3: Change to the Working Directory
-Navigate to the project directory:
+---
 
-```shell
-cd /network_inference/NIRD_main
+## Input Data Format
+
+NIRD expects a gene expression matrix in CSV or TSV format, where:
+
+- Rows represent samples (e.g. GSM IDs)
+- Columns represent genes
+- Values represent gene expression levels (TPM, FPKM, or raw counts)
+
+---
+
+## Usage
+
+Navigate to the NIRD working directory before running the tool.
+
+### 1. Single Expression Mode
+
+Use this mode when only one expression dataset is available.
+
+```bash
+python NIRD.py --datasets single_expr --file1 MF_Datasets/mESC/smartSeq.csv --outdir inferred_networks
 ```
 
-#Step 4: Run the NIRD Tool
-Use one of the following commands depending on your data type:
+### 2. Double Expression Mode
 
-# 1. Single Expression Mode
-Use this when you have only one expression dataset:
+Use this mode to infer and compare GRNs from two expression datasets.
 
-```shell
-python NIRD.py \
---datasets single_expr \
---file1 /path/to/file1.csv \
---outdir /path/to/output/directory
+```bash
+python NIRD.py --datasets double_expr --file1 MF_Datasets/mESC/dropSeq.csv --file2 MF_Datasets/mESC/smartSeq.csv --outdir inferred_networks
 ```
 
+### 3. Gold Data Mode
 
-# 2. Double Expression Mode
-Use this when you have two expression datasets and want to check network overlap:
+Use this mode when expression data, transcription factor data, and a gold standard network are available.
 
-```shell
-python NIRD.py \
---datasets double_expr \
---file1 /path/to/file1.csv \
---file2 /path/to/file2.csv \
---outdir /path/to/output/directory
+```bash
+python NIRD.py --datasets gold_data --expr_file MF_Datasets/dream5/net2/dream5_net2_expression_data.tsv --tf_file MF_Datasets/dream5/net2/dream5_net2_transcription_factors.tsv --gold_file MF_Datasets/dream5/net2/dream5_net2_gold.tsv --outdir inferred_networks
 ```
 
-# 3. Gold Data Mode
-Use this when you have expression data, TF data, and gold standard data:
+### 4. NIRD_Velo Mode
 
-```shell
-python NIRD.py \
---datasets gold_data \
---expr_file /path/to/expression_file.tsv \
---tf_file /path/to/transcription_factors.tsv \
---gold_file /path/to/gold_data.tsv \
---outdir /path/to/output/directory
+Use this mode when time-course expression or RNA velocity data are available.
+
+```bash
+python NIRD_Velo.py --file1 MF_Datasets/transcription_velocity/00h_time_course_expr.csv --file2 MF_Datasets/transcription_velocity/0th_hr_endo_RNA_Velo.csv --outdir inferred_networks
 ```
 
-# 4. NIRD_Velo Mode
-Use this when you have transcription velocity and time-course expression data to infer expression-expression and expression-velocity based networks:
+---
 
-```shell
-python NIRD_Velo.py \
---file1 /path/to/file1.csv \
---file2 /path/to/file2.csv \
---outdir /path/to/output/directory
+## Outputs
+
+Depending on the selected mode, NIRD generates:
+
+- Gene-by-gene inferred regulatory network matrices
+- Ranked edge lists representing regulatory interactions
+- Evaluation plots and AUC scores (if evaluation is enabled)
+
+All outputs are saved in the user-specified output directory.
+
+---
+
+## Datasets
+
+Demo datasets used for benchmarking and evaluation in NIRD include:
+
+- Single-cell RNA-seq datasets
+- Bulk RNA-seq datasets
+- Gold standard regulatory networks (when applicable)
+
+Dataset details are provided in the manuscript.
+
+---
+
+## Citing NIRD
+
+If you find NIRD useful in your research, please cite our paper:
+
+> Jha IP\*, Meshran AG\*, Pramanik D, Kumar V, Natarajan KN, Kumar V. **Inferring large networks with matrix factorization to capture nonlinear dependencies among genes using sparse single-cell profiles.** *Briefings in Bioinformatics*, 2026; 27(6): bbag673. doi: [10.1093/bib/bbag673](https://doi.org/10.1093/bib/bbag673)
+>
+> \* Joint first authors
+
+**Paper link:** https://academic.oup.com/bib/article/27/6/bbag673/9186232
+
+**BibTeX**
+
+```bibtex
+@article{jha2026nird,
+  author    = {Jha, Indra P and Meshran, Ankur G and Pramanik, Durjay and Kumar, Vinodh and Natarajan, Kedar Nath and Kumar, Vibhor},
+  title     = {Inferring large networks with matrix factorization to capture nonlinear dependencies among genes using sparse single-cell profiles},
+  journal   = {Briefings in Bioinformatics},
+  volume    = {27},
+  number    = {6},
+  pages     = {bbag673},
+  year      = {2026},
+  doi       = {10.1093/bib/bbag673},
+  url       = {https://doi.org/10.1093/bib/bbag673}
+}
 ```
 
-# Step 5: Help & Arguments
-If you're unsure about the available command-line options or want to check how to properly format your input arguments, you can always view the detailed usage information using:
+**Code archive (Zenodo):** https://doi.org/10.5281/zenodo.18442826
 
-```shell
-python NIRD.py --help
-python NIRD_Velo.py --help
-```
-
-
-
-
-
-
-
-
+---
